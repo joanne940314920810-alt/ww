@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="manifest" href="manifest.json">
+    <title>壁下執念：互動感官本</title>
+    <style>
+        /* 基本樣式：營造黑暗、神祕的氛圍 */
+        body { 
+            background: #000; 
+            color: #d4af37; 
+            text-align: center; 
+            margin: 0; 
+            font-family: "Noto Serif TC", serif; 
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        
+        /* 圖片容器 */
+        .stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            overflow: hidden;
+        }
+        
+        #scene-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.8s ease-in-out;
+            opacity: 1;
+        }
+
+        /* 文字與按鈕區 */
+        .ui-area { 
+            height: 35vh;
+            padding: 20px;
+            background: linear-gradient(to top, #000 80%, transparent);
+            z-index: 10;
+        }
+        
+        #text-box {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            min-height: 3em;
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .btn { 
+            border: 1px solid #d4af37; 
+            padding: 12px 25px; 
+            background: rgba(212, 175, 55, 0.1); 
+            color: #d4af37; 
+            font-size: 1rem;
+            cursor: pointer; 
+            width: 80%;
+            max-width: 300px;
+            transition: 0.3s;
+        }
+
+        .btn:active {
+            background: #d4af37;
+            color: #000;
+        }
+
+        /* iOS 指引提示 */
+        #ios-guide { 
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            width: 100%;
+            background: #d4af37; 
+            color: black; 
+            padding: 10px; 
+            font-size: 14px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ios-guide">⚠️ iOS 用戶：請點擊分享按鈕並「加入主畫面」後開啟，才能獲得震動體感。</div>
+
+    <div class="stage">
+        <img src="images/bg_temple.jpg" id="scene-img">
+    </div>
+
+    <div class="ui-area">
+        <p id="text-box">大殿內香煙繚繞，你伸出手觸碰壁畫，感覺指尖一陣冰涼...</p>
+        <div class="btn-container" id="quiz-options">
+            <button class="btn" onclick="nextStep(1)">觸碰紅色果實</button>
+            <button class="btn" onclick="nextStep(2)">撫摸佛像雙眼</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 檢測 iOS PWA 模式
+        if (window.navigator.standalone === false && /iPhone|iPad|iPod/.test(navigator.userAgent)) {
+            document.getElementById('ios-guide').style.display = 'block';
+        }
+
+        // 2. 心理測驗邏輯
+        let step = 0;
+        let score = 0;
+
+        function nextStep(choice) {
+            step++;
+            score += choice;
+
+            // 觸發震動 (心跳感)
+            if (navigator.vibrate) {
+                navigator.vibrate([100, 100, 100]); 
+            }
+
+            const img = document.getElementById('scene-img');
+            const textBox = document.getElementById('text-box');
+            const btnContainer = document.getElementById('quiz-options');
+
+            // 畫面淡出效果
+            img.style.opacity = 0;
+            
+            setTimeout(() => {
+                if (step === 1) {
+                    // 切換到第二張圖
+                    img.src = "images/bg_mural.jpg";
+                    textBox.innerText = "牆面裂開縫隙，你被吸入一個金色的幻境。面前出現了兩條路。";
+                    btnContainer.innerHTML = `
+                        <button class="btn" onclick="nextStep(1)">走向金幣堆成的山</button>
+                        <button class="btn" onclick="nextStep(5)">走向充滿悲鳴的戰場</button>
+                    `;
+                } else if (step === 2) {
+                    // 根據分數給結局（這裡可以再加更多圖）
+                    if (score < 5) {
+                        textBox.innerText = "你最終成為了果實的守護者，在永恆的貪婪中沉睡。";
+                    } else {
+                        textBox.innerText = "你見證了修羅的執念，最終在火光中獲得了解脫。";
+                    }
+                    btnContainer.innerHTML = `<button class="btn" onclick="location.reload()">重新進入輪迴</button>`;
+                }
+                
+                // 畫面淡入
+                img.style.opacity = 1;
+            }, 600);
+        }
+    </script>
+</body>
+</html>
